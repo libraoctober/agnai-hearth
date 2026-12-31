@@ -1,0 +1,65 @@
+.ai-answer .ai-code {
+  position: relative;
+  margin: 0.5rem 0;
+}
+
+.ai-answer .ai-code pre {
+  overflow-x: auto;
+  padding: 2rem 0.75rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--bg-800);
+  white-space: pre;
+}
+
+.ai-answer .ai-code-copy {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--text-600);
+}
+
+.ai-answer .ai-code-copy:hover {
+  color: var(--text-900);
+}
+
+.ai-answer .ai-table {
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.ai-answer th,
+.ai-answer td {
+  border: 1px solid var(--bg-600);
+  padding: 0.25rem 0.6rem;
+}
+
+.ai-answer h1,
+.ai-answer h2,
+.ai-answer h3,
+.ai-answer h4 {
+  font-weight: bold;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.ai-answer h1,
+.ai-answer h2 {
+  font-size: 1.2em;
+}
+
+.ai-answer a {
+  text-decoration: underline;
+}
+
+.ai-answer a.ai-cite {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-left: 0.25em;
+  padding: 0 0.3em;
+  border-radius: 0.6em;
+  background: var(--bg-600);
+  font-size: 0.75em;
+  line-height: 1.6;
+  text-align: center;
+  text-decoration: none;
+}

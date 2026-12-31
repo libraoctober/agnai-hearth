@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+/.github export-ignore
+/.vscode export-ignore
+/.zed export-ignore
+*.sh text eol=lf
