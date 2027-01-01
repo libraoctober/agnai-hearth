@@ -117,6 +117,13 @@ export const CreateCharacterForm: Component<{
     }
   })
 
+  // Until the complete character arrives, the form is missing its greeting, persona, and more.
+  // Saving at that point would erase them.
+  const incomplete = createMemo(() => {
+    if (forceNew() || !srcId()) return false
+    return state.edit?._id !== srcId() || '__type' in state.edit
+  })
+
   const [imgUrl, setImageUrl] = createSignal<string>()
 
   const [tokens, setTokens] = createSignal({
@@ -265,6 +272,7 @@ export const CreateCharacterForm: Component<{
   }
 
   const onSubmit = async (ev: Event) => {
+    if (incomplete()) return
     const payload = editor.payload(true)
 
     if (props.temp && props.chat) {
@@ -315,7 +323,7 @@ export const CreateCharacterForm: Component<{
         <X />
         {props.close ? 'Close' : 'Cancel'}
       </Button>
-      <Button onClick={onSubmit} disabled={state.creating}>
+      <Button onClick={onSubmit} disabled={state.creating || incomplete()}>
         <Save />
         {props.editId && !forceNew() ? 'Update' : 'Create'}
       </Button>

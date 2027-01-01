@@ -344,9 +344,10 @@ export async function createCharacter(char: NewCharacter) {
   if (isLoggedIn()) {
     const form = new FormData()
     form.append('name', char.name)
-    form.append('greeting', char.greeting)
-    form.append('scenario', char.scenario)
-    form.append('sampleChat', char.sampleChat)
+    // A missing value would be sent as the text "undefined"
+    form.append('greeting', char.greeting ?? '')
+    form.append('scenario', char.scenario ?? '')
+    form.append('sampleChat', char.sampleChat ?? '')
     appendFormOptional(form, 'persona', char.persona, JSON.stringify)
     appendFormOptional(form, 'description', char.description)
     appendFormOptional(form, 'appearance', char.appearance)
@@ -367,6 +368,7 @@ export async function createCharacter(char: NewCharacter) {
     appendFormOptional(form, 'insert', char.insert, JSON.stringify)
     appendFormOptional(form, 'systemPrompt', char.systemPrompt)
     appendFormOptional(form, 'postHistoryInstructions', char.postHistoryInstructions)
+    appendFormOptional(form, 'prefill', char.prefill)
     appendFormOptional(form, 'creator', char.creator)
     appendFormOptional(form, 'characterVersion', char.characterVersion)
     appendFormOptional(form, 'voiceDisabled', char.voiceDisabled)

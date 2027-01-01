@@ -1,5 +1,5 @@
 import { extractCardData } from './card-utils'
-import { formatCharacter } from '/common/characters'
+import { formatCharacter, splitPortableCharacter } from '/common/characters'
 import { characterBookToNative } from '/common/memory'
 import { AppSchema } from '/common/types'
 import { slugify } from '/common/util'
@@ -50,7 +50,12 @@ export function jsonToCharacter(json: any): NewCharacter {
   const format = getImportFormat(json)
 
   if (format === 'agnai') {
-    return json
+    const { native, card } = splitPortableCharacter(json)
+    if (!card) return native
+
+    // Other applications only update the card, so it takes precedence. It adds its own properties to
+    // the extensions, which already exist as regular fields.
+    return { ...native, ...jsonToCharacter(card), extensions: native.extensions }
   }
 
   if (format === 'ooba') {

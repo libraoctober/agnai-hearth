@@ -123,14 +123,17 @@ export const characterStore = createStore<CharacterState>(
         return
       }
 
+      // The list may hold a partial or outdated copy. It must never be mistaken for the character
+      // itself, otherwise saving it would erase everything that it doesn't contain.
       const previous = characters.list.find((c) => c._id === characterId)
-      yield { editing: previous }
+      yield { editing: previous ? toListCharacter(previous) : undefined }
 
       const res = await charsApi.getCharacterDetail(characterId)
       if (res.result) {
-        yield { editing: res.result }
-        opts?.onDone?.(true, res.result)
-        opts?.cb?.(res.result)
+        const { __type, ...char } = res.result as AppSchema.Character & { __type?: string }
+        yield { editing: char }
+        opts?.onDone?.(true, char)
+        opts?.cb?.(char)
       }
 
       if (res.error) {
@@ -151,7 +154,7 @@ export const characterStore = createStore<CharacterState>(
         return
       }
 
-      const chars = res.result.characters.map((c) => ({ __type: 'list_character', ...c }))
+      const chars = res.result.characters.map(toListCharacter)
       replaceCharacters(chars, true)
 
       await Promise.resolve()
@@ -176,7 +179,7 @@ export const characterStore = createStore<CharacterState>(
       const res = await chatsApi.getAllChats(true)
 
       if (res.result) {
-        const chars = res.result.characters.map((c) => ({ __type: 'list_character', ...c }))
+        const chars = res.result.characters.map(toListCharacter)
         replaceCharacters(chars, true)
       }
 
@@ -338,7 +341,7 @@ export const characterStore = createStore<CharacterState>(
         return
       }
 
-      replaceCharacters(res.result.characters)
+      replaceCharacters(res.result.characters.map(toListCharacter))
       onSuccess?.()
     },
     async *editFullCharacter(
@@ -645,6 +648,11 @@ events.on(EVENTS.allChars, async (chars: AppSchema.Character[]) => {
   characterStore.loadImpersonate()
 })
 
+/** Marks a character as incomplete. The editor waits for the complete version before it can be saved */
+function toListCharacter(char: AppSchema.Character): AppSchema.Character {
+  return Object.assign({}, char, { __type: 'list_character' })
+}
+
 function replaceChar(
   map: Record<string, AppSchema.Character>,
   id: string,
@@ -738,7 +746,14 @@ async function getCharacterDetail(characterId: string) {
 }
 
 export async function downloadCharacters(characterIds: string[]) {
-  const characters = await getMultipleCharacters(characterIds)
+  // Always retrieve the characters: The copies in the store can be outdated, E.g. when a character was
+  // opened in a chat and then changed on another device
+  const details = await charsApi.getMultipleDetails(characterIds)
+  if (details.error || !details.result) {
+    throw new Error(`Could not retrieve character details: ${details.error}`)
+  }
+
+  const characters: AppSchema.Character[] = details.result
 
   const zip = new JSZip()
   const imageless: string[] = []
@@ -752,7 +767,7 @@ export async function downloadCharacters(characterIds: string[]) {
 
     if (char.avatar) {
       // One unreadable image must not prevent every other character from being downloaded
-      const image = await createCharacterImageBlob(char, 'native').catch(() => null)
+      const image = await createCharacterImageBlob(char, 'portable').catch(() => null)
       if (image) {
         zip.file(`${name}.png`, image)
         continue
@@ -761,7 +776,7 @@ export async function downloadCharacters(characterIds: string[]) {
       imageless.push(char.name)
     }
 
-    zip.file(`${name}.json`, charToJson(char, 'native'))
+    zip.file(`${name}.json`, charToJson(char, 'portable'))
   }
 
   const blob = await zip.generateAsync({ type: 'blob' })
@@ -773,32 +788,6 @@ export async function downloadCharacters(characterIds: string[]) {
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 
   return { count: characters.length, imageless }
-}
-
-async function getMultipleCharacters(characterIds: string[]) {
-  const { characters, chatChars } = characterStore.getState()
-  const chars: AppSchema.Character[] = []
-  const missing: string[] = []
-
-  for (const charId of characterIds) {
-    const char = chatChars.map[charId] || characters.map[charId]
-    if (!char?.persona) {
-      missing.push(charId)
-      continue
-    }
-
-    chars.push(char)
-  }
-
-  const details = await charsApi.getMultipleDetails(missing)
-  if (details.error) {
-    throw new Error(`Could not retrieve character details: ${details.error}`)
-  }
-
-  const loaded = chars.concat(details.result)
-  replaceCharacters(loaded)
-
-  return loaded
 }
 
 function sortDesc(left: { updatedAt: string }, right: { updatedAt: string }): number {

@@ -60,6 +60,7 @@ export async function createCharacter(
     | 'extensions'
     | 'systemPrompt'
     | 'postHistoryInstructions'
+    | 'prefill'
     | 'insert'
     | 'creator'
     | 'characterVersion'

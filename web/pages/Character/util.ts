@@ -2,7 +2,7 @@ import { AppSchema } from '/common/types'
 import { getAssetUrl, storage } from '/web/shared/util'
 import { toastStore } from '/web/store'
 import { charsApi } from '/web/store/data/chars'
-import { exportCharacter } from '/common/characters'
+import { exportCharacter, exportPortableCharacter } from '/common/characters'
 import text from 'png-chunk-text'
 import extract from 'png-chunks-extract'
 import encode from 'png-chunks-encode'
@@ -240,6 +240,10 @@ export function charToJson(char: AppSchema.Character, format: string) {
   const { _id, ...json } = char
 
   const copy = { ...char }
+
+  if (format === 'portable') {
+    return JSON.stringify(exportPortableCharacter(char), null, 2)
+  }
 
   if (format === 'native' || !format) {
     return JSON.stringify(json, null, 2)
