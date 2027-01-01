@@ -89,6 +89,35 @@ export function exportCharacter(char: AppSchema.Character, target: 'tavern' | 'o
   }
 }
 
+/**
+ * Every Agnaistic field, and also a Tavern V2 card, so that other applications can read the file.
+ * Without the card they find the name, but not the greeting, persona, or sample chat.
+ */
+export function exportPortableCharacter(char: AppSchema.Character) {
+  const { _id, __type, ...native } = char as AppSchema.Character & { __type?: string }
+  const { spec, spec_version, data, first_mes, mes_example } = exportCharacter(
+    { ...char, greeting: char.greeting ?? '', sampleChat: char.sampleChat ?? '' },
+    'tavern'
+  ) as TavernCard
+
+  return { ...native, spec, spec_version, first_mes, mes_example, data }
+}
+
+/** Separates the Agnaistic fields from the Tavern V2 card */
+export function splitPortableCharacter(json: any) {
+  const { spec, spec_version, data, first_mes, mes_example, __type, ...native } = json
+  const card = spec === 'chara_card_v2' && data ? { spec, spec_version, data } : undefined
+  return { native, card }
+}
+
+type TavernCard = {
+  spec: string
+  spec_version: string
+  first_mes: string
+  mes_example: string
+  data: Record<string, any>
+}
+
 export function formatCharacter(
   name: string,
   persona: AppSchema.Persona,

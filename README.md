@@ -72,7 +72,7 @@ You need:
 
 ## Install on Windows
 
-1. Download `agnai-hearth-1.0.0-windows.zip` from the
+1. Download `agnai-hearth-1.0.1-windows.zip` from the
    [latest release](https://github.com/libraoctober/agnai-hearth/releases/latest).
 2. Right-click the ZIP and choose **Extract All**. Do not run it from inside the ZIP.
 3. Move the extracted `Agnai` folder somewhere permanent, such as `C:\Agnai`. Avoid OneDrive folders and
@@ -100,7 +100,7 @@ newer. Alpine Linux and 32-bit systems are not supported. If you are not sure wh
 1. Open a terminal in your home folder and extract the download. This creates an `Agnai` folder:
 
    ```sh
-   tar -xzf agnai-hearth-1.0.0-linux-x64.tar.gz
+   tar -xzf agnai-hearth-1.0.1-linux-x64.tar.gz
    ```
 
 2. Start it. Do not use `sudo`:
